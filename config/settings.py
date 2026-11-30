@@ -31,6 +31,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "jazzmin",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
@@ -126,3 +127,57 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+JAZZMIN_SETTINGS = {
+    "site_title": "SMS Portal Admin",
+    "site_header": "SMS Administration",
+    "site_brand": "SMS Portal",
+    "welcome_sign": "Welcome to the Student Management System Admin",
+    "copyright": "SMS Internship Program",
+    "search_model": ["students.Student", "courses.Course"],
+    "topmenu_links": [
+        {"name": "Dashboard", "url": "admin:index", "permissions": ["auth.view_user"]},
+        {"model": "students.Student"},
+        {"model": "courses.Course"},
+        {"app": "departments"},
+    ],
+    "usermenu_links": [
+        {"model": "auth.user"},
+    ],
+    "show_sidebar": True,
+    "navigation_expanded": True,
+    "order_with_respect_to": [
+        "departments",
+        "students",
+        "courses",
+        "courses.course",
+        "courses.enrollment",
+        "auth",
+    ],
+    "icons": {
+        "auth": "fas fa-users-cog",
+        "auth.user": "fas fa-user",
+        "auth.Group": "fas fa-users",
+        "departments.Department": "fas fa-building",
+        "students.Student": "fas fa-user-graduate",
+        "courses.Course": "fas fa-book",
+        "courses.Enrollment": "fas fa-clipboard-list",
+    },
+    "default_icon_parents": "fas fa-chevron-circle-right",
+    "default_icon_children": "fas fa-circle",
+    "changeform_format": "horizontal_tabs",
+    "related_modal_active": False,
+    "show_ui_builder": False,
+}
+
+JAZZMIN_UI_TWEAKS = {
+    "theme": "lux",
+    "navbar": "navbar-dark bg-dark",
+    "sidebar": "sidebar-dark-info",
+    "brand_colour": "navbar-dark",
+    "accent": "accent-info",
+    "navbar_small_text": False,
+    "body_small_text": False,
+    "sidebar_nav_small_text": False,
+    "actions_sticky_top": False,
+}

@@ -36,25 +36,22 @@ def example_2():
 
 def b1():
     """B1: Retrieve all students."""
-    # Sample output: <QuerySet [<Student: ...>]>
+    # Printed result (20 students): [<Student: Athit Rijal (1)>, <Student: Manish Shah (2)>, ..., <Student: Angel Roka (20)>]
     return Student.objects.all()
 
 
 def b2():
     """B2: Retrieve only active students."""
-    # Sample output: <QuerySet [<Student: ...>]>
     return Student.objects.filter(is_active=True)
 
 
 def b3():
     """B3: Retrieve all students in the department whose code is CS (filter through the relationship)."""
-    # Sample output: <QuerySet [<Student: ...>]>
     return Student.objects.filter(department__code="CS")
 
 
 def b4():
     """B4: Return all students ordered alphabetically by full name; break ties with roll number."""
-    # Sample output: <QuerySet [<Student: ...>]>
     return Student.objects.order_by("full_name", "roll_number")
 
 
@@ -89,7 +86,7 @@ def b8():
 
 def i1():
     """I1: Count the students in each department."""
-    # Sample output: [{'name': 'Computer Engineering', 'student_count': ...}]
+    # Printed result: [{'name': 'Computer Engineering', 'student_count': 4}, {'name': 'Civil Engineering', 'student_count': 6}, {'name': 'Hydropower Engineering', 'student_count': 4}, {'name': 'Mechanical Engineering', 'student_count': 6}]
     return Department.objects.annotate(student_count=Count("students")).values(
         "name", "student_count"
     )
@@ -124,7 +121,6 @@ def i6():
 
 def i7():
     """I7: Retrieve departments that have no courses."""
-    # Note: May be empty if every department already has at least one course.
     return Department.objects.filter(courses__isnull=True)
 
 
@@ -156,7 +152,6 @@ def a3():
         updated_count = Course.objects.filter(department__code="CS").update(
             credit_hours=F("credit_hours") + 1
         )
-        # Revert back so database stays unchanged
         Course.objects.filter(department__code="CS").update(
             credit_hours=F("credit_hours") - 1
         )
@@ -172,6 +167,7 @@ def a4():
 
 def a5():
     """A5: Using aggregate(): return count, average, minimum and maximum of credit hours."""
+    # Printed result: {'count': 10, 'average': 3.2, 'minimum': 2, 'maximum': 4}
     return Course.objects.aggregate(
         count=Count("id"),
         average=Avg("credit_hours"),
@@ -196,17 +192,18 @@ def a7():
 
 def a8():
     """A8: Using select_related(): list every student's name with department name (1 query)."""
+    # Printed result: query_count == 1
     def _run():
         qs = Student.objects.select_related("department").order_by("full_name")
         return [(s.full_name, s.department.name) for s in qs]
 
     rows, query_count = count_queries(_run)
-    # Sample output: query_count == 1
     return {"rows": rows, "query_count": query_count}
 
 
 def a9():
     """A9: Using prefetch_related(): print titles of enrolled courses per student (<= 3 queries)."""
+    # Printed result: query_count == 3
     def _run():
         qs = Student.objects.prefetch_related("enrollments__course").order_by("full_name")
         return {
@@ -215,7 +212,6 @@ def a9():
         }
 
     data, query_count = count_queries(_run)
-    # Sample output: query_count <= 3
     return {"enrollments_by_student": data, "query_count": query_count}
 
 

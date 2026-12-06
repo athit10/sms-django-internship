@@ -94,11 +94,11 @@ class StudentForm(forms.ModelForm):
         return self.cleaned_data["email"].strip().lower()
 
     def clean_date_of_birth(self):
-        dob = self.cleaned_data["date_of_birth"]
-        if dob >= date.today():
+        dob = self.cleaned_data.get("date_of_birth")
+        if dob and dob >= date.today():
             raise forms.ValidationError("Date of birth must be in the past.")
         return dob
-
+    
     def clean_phone(self):
         phone = self.cleaned_data["phone"].strip()
         if phone and not phone.lstrip("+").isdigit():

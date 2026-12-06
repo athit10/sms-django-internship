@@ -1,0 +1,3 @@
+﻿/* Project-specific styles that complement Tailwind */
+body { -webkit-font-smoothing: antialiased; }
+.table-row-hover:hover { background-color: #f8fafc; }

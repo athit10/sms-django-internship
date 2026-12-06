@@ -1,0 +1,6 @@
+﻿{
+  "extends": ["html-recommended"],
+  "rules": {
+    "parser-error": "off"
+  }
+}

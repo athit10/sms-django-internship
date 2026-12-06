@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Students - SMS Project{% endblock %}
+
+{% block content %}
+<div class="flex items-center justify-between mb-6">
+  <h1 class="text-2xl font-bold">Students</h1>
+  <a href="{% url 'students:create' %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+    Add Student
+  </a>
+</div>
+
+<div class="bg-white border rounded-lg overflow-hidden">
+  <table class="w-full text-left border-collapse">
+    <thead class="bg-gray-100 border-b">
+      <tr>
+        <th scope="col" class="py-3 px-4">Name</th>
+        <th scope="col" class="py-3 px-4">Department</th>
+        <th scope="col" class="py-3 px-4">Status</th>
+        <th scope="col" class="py-3 px-4">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for student in students %}
+      <tr class="border-b last:border-b-0">
+        <td class="py-3 px-4">
+          <a href="{% url 'students:detail' student.pk %}" class="text-blue-600 font-medium hover:underline">
+            {{ student.full_name }}
+          </a>
+        </td>
+        <td class="py-3 px-4">{{ student.department.name }}</td>
+        <td class="py-3 px-4">{{ student.is_active|yesno:"Active,Inactive" }}</td>
+        <td class="py-3 px-4">
+          <a href="{% url 'students:update' student.pk %}" class="text-sm text-gray-700 hover:underline">
+            Edit
+          </a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4" class="py-4 px-4 text-gray-500">No students found.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

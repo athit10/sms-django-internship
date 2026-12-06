@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}{{ mode }} Student - SMS Project{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white border rounded-lg p-6">
+  <h1 class="text-2xl font-bold mb-4">{{ mode }} Student</h1>
+
+  <form method="post" enctype="multipart/form-data" class="space-y-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        Save
+      </button>
+      <a href="{% url 'students:list' %}" class="border px-4 py-2 rounded hover:bg-gray-100">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

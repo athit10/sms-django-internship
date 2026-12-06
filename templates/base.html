@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}SMS Project{% endblock %}</title>
+  {% load static %}
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 text-gray-900">
+  <nav class="bg-white border-b px-6 py-3 flex gap-6">
+    <a href="{% url 'students:list' %}" class="font-medium hover:underline">Students</a>
+    <a href="{% url 'departments:list' %}" class="font-medium hover:underline">Departments</a>
+    <a href="{% url 'courses:list' %}" class="font-medium hover:underline">Courses</a>
+  </nav>
+
+  <main class="max-w-5xl mx-auto p-6">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

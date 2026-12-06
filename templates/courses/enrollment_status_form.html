@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Update Status - SMS Project{% endblock %}
+
+{% block content %}
+<div class="max-w-lg mx-auto bg-white border rounded-lg p-6">
+  <h1 class="text-2xl font-bold mb-2">Update Enrollment Status</h1>
+  <p class="text-sm text-gray-600 mb-4">
+    {{ enrollment.student }} — {{ enrollment.course }}
+  </p>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    {{ form.as_p }}
+
+    <div class="flex gap-3 pt-2">
+      <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
+        Update
+      </button>
+      <a href="{% url 'courses:detail' enrollment.course.pk %}" class="border px-4 py-2 rounded hover:bg-gray-100">
+        Cancel
+      </a>
+    </div>
+  </form>
+</div>
+{% endblock %}

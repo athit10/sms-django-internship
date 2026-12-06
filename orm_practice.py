@@ -1,11 +1,10 @@
-"""ORM practice for Week 2.
-
+﻿"""ORM practice for Week 2.
 Run one function at a time:
 python manage.py shell -c "from orm_practice import b1; print(b1())"
 """
-
 from datetime import date
-from django.db import connection
+
+from django.db import connection, transaction
 from django.db.models import Avg, Count, F, Max, Min, Q, Sum
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
@@ -18,162 +17,239 @@ from students.models import Student
 def count_queries(func):
     """Helper: returns how many SQL queries func() ran (use it for A8 and A9)."""
     with CaptureQueriesContext(connection) as ctx:
-        list(func())
-    return len(ctx)
+        result = func()
+    return result, len(ctx)
+
+
+def example_1():
+    """EXAMPLE: courses worth 4 or more credit hours, ordered by title."""
+    return Course.objects.filter(credit_hours__gte=4).order_by("title")
+
+
+def example_2():
+    """EXAMPLE: how many enrollments have the status 'completed'."""
+    return Enrollment.objects.filter(status=Enrollment.Status.COMPLETED).count()
+
+
+# --- Basic queries (B1 - B8) ---
 
 
 def b1():
-    """Retrieve all students."""
+    """B1: Retrieve all students."""
+    # Sample output: <QuerySet [<Student: ...>]>
     return Student.objects.all()
 
 
 def b2():
-    """Retrieve only active students."""
+    """B2: Retrieve only active students."""
+    # Sample output: <QuerySet [<Student: ...>]>
     return Student.objects.filter(is_active=True)
 
 
 def b3():
-    """Retrieve all students in the department whose code is CE (filter through the relationship)."""
-    return Student.objects.filter(department__code="CE")
+    """B3: Retrieve all students in the department whose code is CS (filter through the relationship)."""
+    # Sample output: <QuerySet [<Student: ...>]>
+    return Student.objects.filter(department__code="CS")
 
 
 def b4():
-    """Return all students ordered alphabetically by full name; break ties with roll number."""
+    """B4: Return all students ordered alphabetically by full name; break ties with roll number."""
+    # Sample output: <QuerySet [<Student: ...>]>
     return Student.objects.order_by("full_name", "roll_number")
 
 
 def b5():
-    """Retrieve students who joined after 1 January of the current year."""
-    return Student.objects.filter(joined_at__date__gt=date(2026, 1, 1))
+    """B5: Retrieve students who joined after 1 January of the current year."""
+    start_of_year = timezone.make_aware(
+        timezone.datetime(timezone.now().year, 1, 1, 0, 0, 0)
+    )
+    return Student.objects.filter(joined_at__gt=start_of_year)
 
 
-def b6(roll_number="CS-01"):
-    """Fetch one student by roll number using get(). Handle DoesNotExist safely."""
+def b6(roll_number="CE-01"):
+    """B6: Fetch one student by roll number using get(). Handle DoesNotExist safely."""
     try:
         return Student.objects.get(roll_number=roll_number)
     except Student.DoesNotExist:
         return f"No student found with roll number '{roll_number}'."
 
 
-def b7(keyword="a"):
-    """Find students whose full name contains an (case-insensitive)."""
-    return Student.objects.filter(full_name__icontains=keyword)
+def b7(substring="a"):
+    """B7: Find students whose full name contains a substring (case-insensitive)."""
+    return Student.objects.filter(full_name__icontains=substring)
 
 
 def b8():
-    """Retrieve the 5 most recently joined students."""
+    """B8: Retrieve the 5 most recently joined students."""
     return list(Student.objects.order_by("-joined_at")[:5])
+
+
+# --- Intermediate queries (I1 - I8) ---
+
+
 def i1():
-    """Count the students in each department."""
-    return Department.objects.annotate(student_count=Count("students")).values("name", "student_count")
+    """I1: Count the students in each department."""
+    # Sample output: [{'name': 'Computer Engineering', 'student_count': ...}]
+    return Department.objects.annotate(student_count=Count("students")).values(
+        "name", "student_count"
+    )
 
 
-def i2(dept_code="CE"):
-    """Retrieve all courses belonging to the CS department."""
-    return Course.objects.filter(department__code=dept_code)
+def i2():
+    """I2: Retrieve all courses belonging to the CS department."""
+    return Course.objects.filter(department__code="CS")
 
 
-def i3(course_code="CE101"):
-    """Find all students enrolled in one specific course (choose a course code)."""
+def i3(course_code="CS201"):
+    """I3: Find all students enrolled in one specific course (distinct)."""
     return Student.objects.filter(enrollments__course__code=course_code).distinct()
 
 
 def i4():
-    """Count the enrollments of every course."""
-    return Course.objects.annotate(enrollment_count=Count("enrollments")).values("title", "enrollment_count")
+    """I4: Count the enrollments of every course (including 0)."""
+    return Course.objects.annotate(enrollment_count=Count("enrollments")).order_by("title")
 
 
 def i5():
-    """Retrieve students who have no enrollments."""
+    """I5: Retrieve students who have no enrollments."""
     return Student.objects.filter(enrollments__isnull=True)
 
 
 def i6():
-    """Find students who have at least one completed enrollment, without duplicates."""
-    return Student.objects.filter(enrollments__status=Enrollment.Status.COMPLETED).distinct()
+    """I6: Find students who have at least one completed enrollment, without duplicates."""
+    return Student.objects.filter(
+        enrollments__status=Enrollment.Status.COMPLETED
+    ).distinct()
 
 
 def i7():
-    """Retrieve departments that have no courses."""
+    """I7: Retrieve departments that have no courses."""
+    # Note: May be empty if every department already has at least one course.
     return Department.objects.filter(courses__isnull=True)
 
 
 def i8():
-    """Calculate the total credit hours offered by each department."""
-    return Department.objects.annotate(total_credits=Sum("courses__credit_hours")).values("name", "total_credits")
+    """I8: Calculate the total credit hours offered by each department."""
+    return Department.objects.annotate(
+        total_credits=Sum("courses__credit_hours")
+    ).values("name", "total_credits")
+
+
+# --- Advanced / Aggregation / Optimization queries (A1 - A12) ---
+
+
 def a1():
-    """Find students enrolled in more than 1 course."""
-    return Student.objects.annotate(course_count=Count("enrollments", distinct=True)).filter(course_count__gt=1)
+    """A1: Using Q objects: students who are inactive or belong to department MATH."""
+    return Student.objects.filter(Q(is_active=False) | Q(department__code="MATH"))
 
 
-def a2(dept_code="CE", min_credits=3):
-    """Retrieve courses in CE that have at least 3 credit hours."""
-    return Course.objects.filter(department__code=dept_code, credit_hours__gte=min_credits)
-
-
-def a3(dept_code="CE"):
-    """Find inactive students OR students in CE (use Q objects)."""
-    return Student.objects.filter(Q(is_active=False) | Q(department__code=dept_code))
-
-
-def a4():
-    """Find active students who are NOT in Civil Engineering (use ~Q or exclude)."""
-    return Student.objects.filter(is_active=True).exclude(department__code="CIVIL")
-
-
-def a5():
-    """Return the single department with the highest student count (first() or order_by()[:1])."""
-    return Department.objects.annotate(student_count=Count("students")).order_by("-student_count").first()
-
-
-def a6():
-    """Return all courses annotated with enrollment_count, ordered from most to least enrolled."""
-    return Course.objects.annotate(enrollment_count=Count("enrollments")).order_by("-enrollment_count")
-
-
-def a7():
-    """Count total, active, and inactive students in one aggregate query."""
-    return Student.objects.aggregate(
-        total=Count("id"),
-        active=Count("id", filter=Q(is_active=True)),
-        inactive=Count("id", filter=Q(is_active=False)),
+def a2():
+    """A2: Using Q with ~ (NOT): active students whose name starts with A and who are not in CS."""
+    return Student.objects.filter(
+        Q(is_active=True) & Q(full_name__istartswith="A") & ~Q(department__code="CS")
     )
 
 
-def a8_bad():
-    """Naive loop that causes N+1 queries when reading student department name."""
-    students = list(Student.objects.all())
-    return [f"{s.full_name} - {s.department.name}" for s in students]
+def a3():
+    """A3: Using F(): add 1 credit hour to every CS course in a single UPDATE query, then revert."""
+    with transaction.atomic():
+        updated_count = Course.objects.filter(department__code="CS").update(
+            credit_hours=F("credit_hours") + 1
+        )
+        # Revert back so database stays unchanged
+        Course.objects.filter(department__code="CS").update(
+            credit_hours=F("credit_hours") - 1
+        )
+    return updated_count
 
 
-def a8_good():
-    """Optimized query using select_related('department') to avoid N+1 queries."""
-    students = list(Student.objects.select_related("department"))
-    return [f"{s.full_name} - {s.department.name}" for s in students]
+def a4():
+    """A4: Using F() in annotate(): annotate each course with credits_doubled and order desc."""
+    return Course.objects.annotate(
+        credits_doubled=F("credit_hours") * 2
+    ).order_by("-credits_doubled")
 
 
-def a9_bad():
-    """Naive loop that causes N+1 queries when reading course enrollments."""
-    courses = list(Course.objects.all())
-    return [(c.title, [e.id for e in c.enrollments.all()]) for c in courses]
+def a5():
+    """A5: Using aggregate(): return count, average, minimum and maximum of credit hours."""
+    return Course.objects.aggregate(
+        count=Count("id"),
+        average=Avg("credit_hours"),
+        minimum=Min("credit_hours"),
+        maximum=Max("credit_hours"),
+    )
 
 
-def a9_good():
-    """Optimized query using prefetch_related('enrollments') to avoid N+1 queries."""
-    courses = list(Course.objects.prefetch_related("enrollments"))
-    return [(c.title, [e.id for e in c.enrollments.all()]) for c in courses]
+def a6(min_enrollments=3):
+    """A6: Find courses that have more than N enrollments."""
+    return Course.objects.annotate(num_enrollments=Count("enrollments")).filter(
+        num_enrollments__gt=min_enrollments
+    )
 
 
-def a10(enrollment_id, new_status):
-    """Update an enrollment's status with update() and return affected row count."""
-    return Enrollment.objects.filter(pk=enrollment_id).update(status=new_status)
+def a7():
+    """A7: Find the top 3 courses by number of enrollments."""
+    return Course.objects.annotate(num_enrollments=Count("enrollments")).order_by(
+        "-num_enrollments", "title"
+    )[:3]
 
 
-def a11(status_to_delete="dropped"):
-    """Delete enrollments matching a status (check count first or test safely)."""
-    return Enrollment.objects.filter(status=status_to_delete).delete()
+def a8():
+    """A8: Using select_related(): list every student's name with department name (1 query)."""
+    def _run():
+        qs = Student.objects.select_related("department").order_by("full_name")
+        return [(s.full_name, s.department.name) for s in qs]
+
+    rows, query_count = count_queries(_run)
+    # Sample output: query_count == 1
+    return {"rows": rows, "query_count": query_count}
+
+
+def a9():
+    """A9: Using prefetch_related(): print titles of enrolled courses per student (<= 3 queries)."""
+    def _run():
+        qs = Student.objects.prefetch_related("enrollments__course").order_by("full_name")
+        return {
+            s.full_name: [e.course.title for e in s.enrollments.all()]
+            for s in qs
+        }
+
+    data, query_count = count_queries(_run)
+    # Sample output: query_count <= 3
+    return {"enrollments_by_student": data, "query_count": query_count}
+
+
+def a10():
+    """A10: Reverse ForeignKey queries using related_name managers."""
+    dept = Department.objects.first()
+    course = Course.objects.first()
+    student = Student.objects.first()
+    return {
+        "dept_students": dept.students.all() if dept else Student.objects.none(),
+        "dept_courses": dept.courses.all() if dept else Course.objects.none(),
+        "course_enrollments": course.enrollments.all()
+        if course
+        else Enrollment.objects.none(),
+        "student_enrollments": student.enrollments.all()
+        if student
+        else Enrollment.objects.none(),
+    }
+
+
+def a11():
+    """A11: Find students with 2 or more enrollments that are not dropped."""
+    return Student.objects.annotate(
+        active_learning_count=Count(
+            "enrollments",
+            filter=~Q(enrollments__status=Enrollment.Status.DROPPED),
+        )
+    ).filter(active_learning_count__gte=2)
 
 
 def a12():
-    """Update a numeric field using F() expression (e.g., increment credit_hours by 1 on a test course)."""
-    return Course.objects.filter(pk=1).update(credit_hours=F("credit_hours") + 1)
+    """A12: Using values() and annotate(Avg(...)): average course credit hours per department."""
+    return (
+        Department.objects.annotate(avg_credits=Avg("courses__credit_hours"))
+        .values("name", "avg_credits")
+        .order_by("name")
+    )

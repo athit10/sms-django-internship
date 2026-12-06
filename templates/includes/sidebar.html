@@ -1,0 +1,24 @@
+﻿<aside id="sidebar"
+       class="hidden w-56 shrink-0 border-r border-slate-200 bg-white p-4 md:block">
+    <p class="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-400">Navigation</p>
+    <ul class="space-y-1 text-sm">
+        <li>
+            <a href="{% url 'students:list' %}"
+               class="block rounded-lg px-3 py-2 hover:bg-indigo-50 hover:text-indigo-700 {% if request.resolver_match.app_name == 'students' %}bg-indigo-50 font-semibold text-indigo-700{% endif %}">
+                Students
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'departments:list' %}"
+               class="block rounded-lg px-3 py-2 hover:bg-indigo-50 hover:text-indigo-700 {% if request.resolver_match.app_name == 'departments' %}bg-indigo-50 font-semibold text-indigo-700{% endif %}">
+                Departments
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'courses:list' %}"
+               class="block rounded-lg px-3 py-2 hover:bg-indigo-50 hover:text-indigo-700 {% if request.resolver_match.app_name == 'courses' %}bg-indigo-50 font-semibold text-indigo-700{% endif %}">
+                Courses
+            </a>
+        </li>
+    </ul>
+</aside>

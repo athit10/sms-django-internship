@@ -1,21 +1,24 @@
+﻿{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="h-full bg-slate-50">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block title %}SMS Project{% endblock %}</title>
-  {% load static %}
-  <script src="https://cdn.tailwindcss.com"></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Student Management System{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    {% block extra_head %}{% endblock %}
 </head>
-<body class="bg-gray-50 text-gray-900">
-  <nav class="bg-white border-b px-6 py-3 flex gap-6">
-    <a href="{% url 'students:list' %}" class="font-medium hover:underline">Students</a>
-    <a href="{% url 'departments:list' %}" class="font-medium hover:underline">Departments</a>
-    <a href="{% url 'courses:list' %}" class="font-medium hover:underline">Courses</a>
-  </nav>
-
-  <main class="max-w-5xl mx-auto p-6">
-    {% block content %}{% endblock %}
-  </main>
+<body class="min-h-full text-slate-800">
+    {% include "includes/navbar.html" %}
+    <div class="flex min-h-[calc(100vh-4rem)]">
+        {% include "includes/sidebar.html" %}
+        <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+    {% include "includes/footer.html" %}
+    <script src="{% static 'js/app.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
 </body>
 </html>

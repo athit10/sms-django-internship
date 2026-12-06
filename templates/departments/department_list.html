@@ -1,34 +1,42 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Departments - SMS Project{% endblock %}
 
 {% block content %}
-<div class="flex items-center justify-between mb-6">
-  <h1 class="text-2xl font-bold">Departments</h1>
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-slate-800">Departments</h1>
+    <a href="{% url 'departments:create' %}"
+       class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        Add Department
+    </a>
 </div>
 
-<div class="bg-white border rounded-lg overflow-hidden">
-  <table class="w-full text-left border-collapse">
-    <thead class="bg-gray-100 border-b">
-      <tr>
-        <th scope="col" class="py-3 px-4">Code</th>
-        <th scope="col" class="py-3 px-4">Name</th>
-        <th scope="col" class="py-3 px-4">Students</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for dept in departments %}
-      <tr class="border-b last:border-b-0">
-        <td class="py-3 px-4 font-mono">{{ dept.code }}</td>
-        <td class="py-3 px-4">{{ dept.name }}</td>
-        <td class="py-3 px-4">{{ dept.student_count }}</td>
-      </tr>
-      {% empty %}
-      <tr>
-        <td colspan="3" class="py-4 px-4 text-gray-500">No departments found.</td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<div class="overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <table class="w-full border-collapse text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-slate-600">
+            <tr>
+                <th scope="col" class="px-4 py-3">Code</th>
+                <th scope="col" class="px-4 py-3">Name</th>
+                <th scope="col" class="px-4 py-3">Description</th>
+                <th scope="col" class="px-4 py-3">Students</th>
+                <th scope="col" class="px-4 py-3">Courses</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for dept in departments %}
+            <tr class="table-row-hover border-b border-slate-100 last:border-b-0">
+                <td class="px-4 py-3 font-mono font-semibold">{{ dept.code }}</td>
+                <td class="px-4 py-3 font-medium text-slate-800">{{ dept.name }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ dept.description|default:"—" }}</td>
+                <td class="px-4 py-3">{{ dept.student_count }}</td>
+                <td class="px-4 py-3">{{ dept.course_count }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-4 py-6 text-center text-slate-500">No departments found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
 </div>
 {% endblock %}

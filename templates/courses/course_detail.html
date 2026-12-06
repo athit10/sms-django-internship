@@ -1,46 +1,53 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}{{ course.title }} - SMS Project{% endblock %}
 
 {% block content %}
-<div class="max-w-2xl mx-auto bg-white border rounded-lg p-6 space-y-6">
-  <div class="flex items-center justify-between">
-    <h1 class="text-2xl font-bold">{{ course.title }}</h1>
-    <a href="{% url 'courses:enroll' %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">
-      Enroll Student
-    </a>
-  </div>
+<div class="mx-auto max-w-2xl rounded-lg border border-slate-200 bg-white p-6 space-y-6">
+    <div class="flex items-center justify-between gap-4">
+        <h1 class="text-2xl font-bold text-slate-800">{{ course.title }}</h1>
+        <a href="{% url 'courses:enroll' %}"
+           class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+            Enroll Student
+        </a>
+    </div>
 
-  <div class="space-y-2">
-    <p><strong>Code:</strong> {{ course.code }}</p>
-    <p><strong>Department:</strong> {{ course.department.name }}</p>
-    <p><strong>Credits:</strong> {{ course.credit_hours }}</p>
-    {% if course.description %}
-    <p><strong>Description:</strong> {{ course.description }}</p>
-    {% endif %}
-  </div>
+    <div class="grid gap-2 border-t border-slate-100 pt-4 text-sm sm:grid-cols-2">
+        <p><strong class="text-slate-700">Code:</strong> <span class="font-mono text-slate-600">{{ course.code }}</span></p>
+        <p><strong class="text-slate-700">Department:</strong> <span class="text-slate-600">{{ course.department.name }}</span></p>
+        <p><strong class="text-slate-700">Credits:</strong> <span class="text-slate-600">{{ course.credit_hours }}</span></p>
+        {% if course.description %}
+        <p class="sm:col-span-2"><strong class="text-slate-700">Description:</strong> <span class="text-slate-600">{{ course.description }}</span></p>
+        {% endif %}
+    </div>
 
-  <div>
-    <h2 class="text-lg font-semibold mb-2">Enrolled Students</h2>
-    <ul class="divide-y border rounded">
-      {% for item in enrollments %}
-      <li class="py-2 px-3 flex items-center justify-between">
-        <span>{{ item.student }}</span>
-        <div class="flex items-center gap-3">
-          <span class="text-sm text-gray-600">{{ item.get_status_display }}</span>
-          <a href="{% url 'courses:enrollment_status' item.pk %}" class="text-sm text-blue-600 hover:underline">
-            Change Status
-          </a>
-        </div>
-      </li>
-      {% empty %}
-      <li class="py-3 px-3 text-gray-500">No students enrolled yet.</li>
-      {% endfor %}
-    </ul>
-  </div>
+    <div>
+        <h2 class="mb-3 text-lg font-semibold text-slate-800">Enrolled Students</h2>
+        <ul class="divide-y divide-slate-100 rounded-lg border border-slate-200">
+            {% for item in enrollments %}
+            <li class="flex items-center justify-between px-4 py-2.5 text-sm">
+                <a href="{% url 'students:detail' item.student.pk %}"
+                   class="font-medium text-indigo-600 hover:underline">
+                    {{ item.student }}
+                </a>
+                <div class="flex items-center gap-3">
+                    <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-medium text-slate-700">
+                        {{ item.get_status_display }}
+                    </span>
+                    <a href="{% url 'courses:enrollment_status' item.pk %}"
+                       class="text-xs font-medium text-slate-700 hover:text-indigo-600 hover:underline">
+                        Change Status
+                    </a>
+                </div>
+            </li>
+            {% empty %}
+            <li class="px-4 py-4 text-sm text-slate-500">No students enrolled yet.</li>
+            {% endfor %}
+        </ul>
+    </div>
 
-  <div>
-    <a href="{% url 'courses:list' %}" class="text-blue-600 hover:underline">Back to Courses</a>
-  </div>
+    <div class="border-t border-slate-100 pt-4 text-sm">
+        <a href="{% url 'courses:list' %}" class="font-medium text-indigo-600 hover:underline">Back to Courses</a>
+    </div>
 </div>
 {% endblock %}

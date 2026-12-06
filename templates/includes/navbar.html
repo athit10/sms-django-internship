@@ -1,0 +1,21 @@
+﻿<nav class="sticky top-0 z-30 h-16 bg-indigo-700 text-white shadow">
+    <div class="flex h-16 items-center justify-between px-4">
+        <div class="flex items-center gap-3">
+            <button id="sidebar-toggle" type="button" aria-label="Toggle menu"
+                    class="rounded p-2 hover:bg-indigo-600 md:hidden">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+            <a href="{% url 'students:list' %}" class="text-lg font-semibold">
+                Student Management System
+            </a>
+        </div>
+        <div class="hidden items-center gap-4 text-sm sm:flex">
+            <a href="{% url 'students:list' %}" class="hover:underline">Students</a>
+            <a href="{% url 'departments:list' %}" class="hover:underline">Departments</a>
+            <a href="{% url 'courses:list' %}" class="hover:underline">Courses</a>
+            <a href="{% url 'admin:index' %}" class="rounded bg-white/10 px-3 py-1 hover:bg-white/20">Admin</a>
+        </div>
+    </div>
+</nav>

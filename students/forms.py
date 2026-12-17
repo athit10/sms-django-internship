@@ -25,6 +25,12 @@ class StudentSearchForm(forms.Form):
         ("active", "Active"),
         ("inactive", "Inactive"),
     ]
+    SORT_CHOICES = [
+        ("name", "Name (A-Z)"),
+        ("name_desc", "Name (Z-A)"),
+        ("newest", "Newest first"),
+        ("roll", "Roll number"),
+    ]
 
     q = forms.CharField(
         required=False,
@@ -45,9 +51,14 @@ class StudentSearchForm(forms.Form):
         required=False,
         widget=forms.Select(attrs={"class": INPUT}),
     )
+    sort = forms.ChoiceField(
+        choices=SORT_CHOICES,
+        required=False,
+        widget=forms.Select(attrs={"class": INPUT}),
+    )
 
     def clean_q(self):
-        return self.cleaned_data["q"].strip()
+        return (self.cleaned_data.get("q") or "").strip()
 
 
 class StudentForm(forms.ModelForm):
@@ -91,16 +102,35 @@ class StudentForm(forms.ModelForm):
         }
 
     def clean_email(self):
-        return self.cleaned_data["email"].strip().lower()
+        email = (self.cleaned_data.get("email") or "").strip().lower()
+        if not email:
+            raise forms.ValidationError("Email address is required.")
+        qs = Student.objects.filter(email__iexact=email)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError("A student with this email already exists.")
+        return email
+
+    def clean_roll_number(self):
+        roll = (self.cleaned_data.get("roll_number") or "").strip()
+        if not roll:
+            raise forms.ValidationError("Roll number is required.")
+        qs = Student.objects.filter(roll_number__iexact=roll)
+        if self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
+            raise forms.ValidationError("A student with this roll number already exists.")
+        return roll
 
     def clean_date_of_birth(self):
         dob = self.cleaned_data.get("date_of_birth")
         if dob and dob >= date.today():
             raise forms.ValidationError("Date of birth must be in the past.")
         return dob
-    
+
     def clean_phone(self):
-        phone = self.cleaned_data["phone"].strip()
+        phone = (self.cleaned_data.get("phone") or "").strip()
         if phone and not phone.lstrip("+").isdigit():
             raise forms.ValidationError("Use digits only, with an optional leading +.")
         return phone

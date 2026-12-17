@@ -1,6 +1,8 @@
-from django.db.models import Count
-from django.shortcuts import redirect, render
+from django.contrib import messages
+from django.db.models import Count, ProtectedError
+from django.shortcuts import get_object_or_404, redirect, render
 
+from .forms import DepartmentForm
 from .models import Department
 
 
@@ -10,46 +12,83 @@ def department_list(request):
             student_count=Count("students", distinct=True),
             course_count=Count("courses", distinct=True),
         )
-        .order_by("name")
+        .order_by("name", "id")
     )
-    return render(request, "departments/department_list.html", {"departments": departments})
+    return render(
+        request,
+        "departments/department_list.html",
+        {"departments": departments},
+    )
+
+
+def department_detail(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    students = department.students.order_by("full_name", "id")
+    courses = department.courses.order_by("title", "id")
+    return render(
+        request,
+        "departments/department_detail.html",
+        {
+            "department": department,
+            "students": students,
+            "courses": courses,
+        },
+    )
 
 
 def department_create(request):
-    errors = {}
-    values = {"name": "", "code": "", "description": ""}
-
     if request.method == "POST":
-        values = {
-            "name": request.POST.get("name", "").strip(),
-            "code": request.POST.get("code", "").strip(),
-            "description": request.POST.get("description", "").strip(),
-        }
-
-        if not values["name"]:
-            errors["name"] = "Department name is required."
-        elif len(values["name"]) > 100:
-            errors["name"] = "Department name must be 100 characters or fewer."
-        elif Department.objects.filter(name__iexact=values["name"]).exists():
-            errors["name"] = "A department with this name already exists."
-
-        if not values["code"]:
-            errors["code"] = "Department code is required."
-        elif len(values["code"]) > 20:
-            errors["code"] = "Department code must be 20 characters or fewer."
-        elif Department.objects.filter(code__iexact=values["code"]).exists():
-            errors["code"] = "A department with this code already exists."
-
-        if not errors:
-            Department.objects.create(
-                name=values["name"],
-                code=values["code"].upper(),
-                description=values["description"],
-            )
-            return redirect("departments:list")
+        form = DepartmentForm(request.POST)
+        if form.is_valid():
+            department = form.save()
+            messages.success(request, f"Department '{department.name}' was created successfully.")
+            return redirect("departments:detail", pk=department.pk)
+    else:
+        form = DepartmentForm()
 
     return render(
         request,
         "departments/department_form.html",
-        {"errors": errors, "values": values},
+        {"form": form, "title": "Add Department"},
     )
+
+
+def department_update(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    if request.method == "POST":
+        form = DepartmentForm(request.POST, instance=department)
+        if form.is_valid():
+            department = form.save()
+            messages.success(request, f"Department '{department.name}' was updated successfully.")
+            return redirect("departments:detail", pk=department.pk)
+    else:
+        form = DepartmentForm(instance=department)
+
+    return render(
+        request,
+        "departments/department_form.html",
+        {"form": form, "department": department, "title": "Edit Department"},
+    )
+
+
+def department_delete(request, pk):
+    department = get_object_or_404(Department, pk=pk)
+    if request.method == "POST":
+        try:
+            department.delete()
+        except ProtectedError:
+            messages.error(
+                request,
+                f"Cannot delete '{department.name}': students are still assigned to it.",
+            )
+            return redirect("departments:detail", pk=department.pk)
+
+        messages.success(request, f"Department '{department.name}' was deleted.")
+        return redirect("departments:list")
+
+    context = {
+        "department": department,
+        "student_count": department.students.count(),
+        "course_count": department.courses.count(),
+    }
+    return render(request, "departments/department_confirm_delete.html", context)

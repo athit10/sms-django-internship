@@ -14,6 +14,7 @@
     <div class="flex min-h-[calc(100vh-4rem)]">
         {% include "includes/sidebar.html" %}
         <main class="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+            {% include "includes/messages.html" %}
             {% block content %}{% endblock %}
         </main>
     </div>

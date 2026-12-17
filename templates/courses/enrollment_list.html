@@ -1,0 +1,47 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Enrollments - SMS Project{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex items-center justify-between">
+    <h1 class="text-2xl font-bold text-slate-800">Enrollments</h1>
+    <a href="{% url 'courses:enrollment_create' %}"
+       class="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700">
+        Add Enrollment
+    </a>
+</div>
+
+<div class="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+    <table class="w-full border-collapse text-left text-sm">
+        <thead class="border-b border-slate-200 bg-slate-50 text-slate-600">
+            <tr>
+                <th scope="col" class="px-4 py-3">Student</th>
+                <th scope="col" class="px-4 py-3">Course</th>
+                <th scope="col" class="px-4 py-3">Status</th>
+                <th scope="col" class="px-4 py-3">Enrolled At</th>
+                <th scope="col" class="px-4 py-3 text-right">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in enrollments %}
+            <tr class="border-b border-slate-100 last:border-b-0">
+                <td class="px-4 py-3 font-medium text-slate-800">{{ item.student.full_name }}</td>
+                <td class="px-4 py-3 text-slate-700">{{ item.course.code }} - {{ item.course.title }}</td>
+                <td class="px-4 py-3">{{ item.get_status_display }}</td>
+                <td class="px-4 py-3 text-slate-600">{{ item.enrolled_at|date:"Y-m-d" }}</td>
+                <td class="px-4 py-3 text-right whitespace-nowrap">
+                    <a href="{% url 'courses:enrollment_update' item.pk %}"
+                       class="mr-2 font-medium text-indigo-600 hover:underline">Edit</a>
+                    <a href="{% url 'courses:enrollment_delete' item.pk %}"
+                       class="font-medium text-red-600 hover:underline">Delete</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="px-4 py-6 text-center text-slate-500">No enrollments found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
